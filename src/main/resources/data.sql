@@ -46,14 +46,9 @@ INSERT INTO receita_ingrediente (receita_id, ingrediente_id) VALUES (3, 3); -- P
 INSERT INTO receita_ingrediente (receita_id, ingrediente_id) VALUES (3, 8); -- Porcao de cebola
 
 -- insercao dos produtos
-INSERT INTO produtos (id,descricao,preco) VALUES (1,'Pizza calabresa',5500);
-INSERT INTO produtos (id,descricao,preco) VALUES (2,'Pizza queijo e presunto',6000);
-INSERT INTO produtos (id,descricao,preco) VALUES (3,'Pizza margherita',4000);
-
--- Associação dos produtos com as receitas
-INSERT INTO produto_receita (produto_id,receita_id) VALUES(1,1);
-INSERT INTO produto_receita (produto_id,receita_id) VALUES(2,2);
-INSERT INTO produto_receita (produto_id,receita_id) VALUES(3,3);
+INSERT INTO produtos (id,descricao,preco,receita_id) VALUES (1,'Pizza calabresa',5500,1);
+INSERT INTO produtos (id,descricao,preco,receita_id) VALUES (2,'Pizza queijo e presunto',6000,2);
+INSERT INTO produtos (id,descricao,preco,receita_id) VALUES (3,'Pizza margherita',4000,3);
 
 -- Insercao dos cardapios
 INSERT INTO cardapios (id,titulo) VALUES(1,'Cardapio de Agosto');
@@ -66,3 +61,5 @@ INSERT INTO cardapio_produto (cardapio_id,produto_id) VALUES (1,3);
 
 INSERT INTO cardapio_produto (cardapio_id,produto_id) VALUES (2,1);
 INSERT INTO cardapio_produto (cardapio_id,produto_id) VALUES (2,3);
+
+INSERT INTO cardapio_corrente (id,cardapio_id) VALUES (1,1);

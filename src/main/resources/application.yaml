@@ -4,11 +4,17 @@ spring:
     driver-class-name: org.h2.Driver
     username: sa
     password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    defer-datasource-initialization: true
+    open-in-view: false
   sql:
     init:
-      mode: always   # executa schema.sql no boot
-    schema-locations: classpath:schema.sql
-    data-locations: classpath:data.sql
+      mode: always
+      data-locations: classpath:data.sql
   h2:
     console:
       enabled: true
@@ -16,8 +22,8 @@ spring:
 logging:
   level:
     org:
-      springframework:
-        jdbc: DEBUG
+      hibernate:
+        SQL: DEBUG
     com:
       bcopstein: DEBUG
 application:

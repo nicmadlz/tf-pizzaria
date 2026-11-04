@@ -28,6 +28,15 @@ public class CardapioService {
         return cardapioRepository.cardapiosDisponiveis();
     }
 
+    public CabecalhoCardapio definirCardapioCorrente(long id){
+        Cardapio cardapio = cardapioRepository.recuperaPorId(id);
+        if (cardapio == null) {
+            throw new IllegalArgumentException("Cardapio inexistente: " + id);
+        }
+        cardapioRepository.definirCardapioCorrente(id);
+        return cardapio.getCabecalhoCardapio();
+    }
+
     public List<Produto> recuperaSugestoesDoChef(){
         return cardapioRepository.indicacoesDoChef();
     }
