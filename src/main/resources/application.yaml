@@ -26,6 +26,8 @@ logging:
         SQL: DEBUG
     com:
       bcopstein: DEBUG
+imposto:
+  lei: ${IMPOSTO_LEI:LEI-10000}
 application:
   name: ex4-lancheriaddd-v1
 server:

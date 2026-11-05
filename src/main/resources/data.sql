@@ -63,3 +63,5 @@ INSERT INTO cardapio_produto (cardapio_id,produto_id) VALUES (2,1);
 INSERT INTO cardapio_produto (cardapio_id,produto_id) VALUES (2,3);
 
 INSERT INTO cardapio_corrente (id,cardapio_id) VALUES (1,1);
+
+INSERT INTO politica_desconto_corrente (id,codigo) VALUES (1,'FidelidadePadrao');
