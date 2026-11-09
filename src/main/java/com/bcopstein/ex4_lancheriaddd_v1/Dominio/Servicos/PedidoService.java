@@ -1,0 +1,68 @@
+package com.bcopstein.ex4_lancheriaddd_v1.Dominio.Servicos;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Dados.PedidosRepository;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Cliente;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ItemPedido;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Pedido;
+
+@Service
+public class PedidoService implements IPedidoService {
+    public static final int JANELA_FIDELIDADE_DIAS = 20;
+
+    private final PedidosRepository pedidosRepository;
+    private final IDescontoService descontoService;
+    private final IImpostoService impostoService;
+    private final Clock clock;
+
+    @Autowired
+    public PedidoService(PedidosRepository pedidosRepository, IDescontoService descontoService,
+                         IImpostoService impostoService) {
+        this(pedidosRepository, descontoService, impostoService, Clock.systemDefaultZone());
+    }
+
+    PedidoService(PedidosRepository pedidosRepository, IDescontoService descontoService,
+                  IImpostoService impostoService, Clock clock) {
+        this.pedidosRepository = pedidosRepository;
+        this.descontoService = descontoService;
+        this.impostoService = impostoService;
+        this.clock = clock;
+    }
+
+    @Override
+    public Pedido criaPedidoNovo(Cliente cliente, String enderecoEntrega, List<ItemPedido> itens) {
+        if (cliente == null)
+            throw new IllegalArgumentException("Cliente invalido");
+        if (enderecoEntrega == null || enderecoEntrega.isBlank())
+            throw new IllegalArgumentException("Endereco de entrega invalido");
+        if (itens == null || itens.isEmpty())
+            throw new IllegalArgumentException("Pedido sem itens");
+        for (ItemPedido item : itens) {
+            if (item.getQuantidade() <= 0)
+                throw new IllegalArgumentException("Quantidade invalida para o produto " + item.getItem().getId());
+        }
+        return new Pedido(0, cliente, enderecoEntrega, LocalDateTime.now(clock), null, itens,
+            Pedido.Status.NOVO, 0, 0, 0, 0);
+    }
+
+    // Custo final = itens - desconto + imposto (o imposto incide sobre o somatorio dos itens).
+    @Override
+    public Pedido aprova(Pedido novo) {
+        double valor = novo.getItens().stream()
+            .mapToDouble(item -> (double) item.getItem().getPreco() * item.getQuantidade())
+            .sum();
+        int pedidosRecentes = pedidosRepository.contaPedidosDesde(
+            novo.getCliente().getCpf(), novo.getDataHoraSubmissao().minusDays(JANELA_FIDELIDADE_DIAS));
+        double desconto = descontoService.calcularDesconto(valor, pedidosRecentes);
+        double impostos = impostoService.calcularImposto(valor);
+        Pedido aprovado = new Pedido(0, novo.getCliente(), novo.getEnderecoEntrega(), novo.getDataHoraSubmissao(),
+            null, novo.getItens(), Pedido.Status.APROVADO, valor, impostos, desconto, valor - desconto + impostos);
+        return pedidosRepository.salva(aprovado);
+    }
+}

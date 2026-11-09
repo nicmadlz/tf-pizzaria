@@ -16,6 +16,8 @@ public class Pedido {
     }
     private long id;
     private Cliente cliente;
+    private String enderecoEntrega;
+    private LocalDateTime dataHoraSubmissao;
     private LocalDateTime dataHoraPagamento;
     private List<ItemPedido> itens;
     private Status status;
@@ -24,10 +26,13 @@ public class Pedido {
     private double desconto;
     private double valorCobrado;
 
-    public Pedido(long id, Cliente cliente, LocalDateTime dataHoraPagamento, List<ItemPedido> itens,
-            Pedido.Status status, double valor, double impostos, double desconto, double valorCobrado) {
+    public Pedido(long id, Cliente cliente, String enderecoEntrega, LocalDateTime dataHoraSubmissao,
+            LocalDateTime dataHoraPagamento, List<ItemPedido> itens, Pedido.Status status, double valor,
+            double impostos, double desconto, double valorCobrado) {
         this.id = id;
         this.cliente = cliente;
+        this.enderecoEntrega = enderecoEntrega;
+        this.dataHoraSubmissao = dataHoraSubmissao;
         this.dataHoraPagamento = dataHoraPagamento;
         this.itens = itens;
         this.status = status;
@@ -43,6 +48,14 @@ public class Pedido {
 
     public Cliente getCliente() {
         return cliente;
+    }
+
+    public String getEnderecoEntrega() {
+        return enderecoEntrega;
+    }
+
+    public LocalDateTime getDataHoraSubmissao() {
+        return dataHoraSubmissao;
     }
 
     public LocalDateTime getDataHoraPagamento() {
