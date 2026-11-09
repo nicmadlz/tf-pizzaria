@@ -24,6 +24,10 @@ public class CardapioService {
         return cardapioRepository.recuperaPorId(Id);
     }
 
+    public Cardapio recuperaCardapioCorrente(){
+        return cardapioRepository.recuperaCardapioCorrente();
+    }
+
     public List<CabecalhoCardapio> recuperaListaDeCardapios(){
         return cardapioRepository.cardapiosDisponiveis();
     }

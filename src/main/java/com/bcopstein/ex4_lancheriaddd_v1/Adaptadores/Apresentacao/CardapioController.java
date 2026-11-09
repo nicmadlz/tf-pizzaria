@@ -41,6 +41,23 @@ public class CardapioController {
     @CrossOrigin("*")
     public CardapioPresenter recuperaCardapio(@PathVariable(value="id")long id){
         CardapioResponse cardapioResponse = recuperaCardapioUC.run(id);
+        if (cardapioResponse == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cardapio inexistente: " + id);
+        }
+        return montaPresenter(cardapioResponse);
+    }
+
+    @GetMapping("/corrente")
+    @CrossOrigin("*")
+    public CardapioPresenter recuperaCardapioCorrente(){
+        CardapioResponse cardapioResponse = recuperaCardapioUC.runCorrente();
+        if (cardapioResponse == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Nenhum cardapio corrente definido");
+        }
+        return montaPresenter(cardapioResponse);
+    }
+
+    private CardapioPresenter montaPresenter(CardapioResponse cardapioResponse){
         Set<Long> conjIdSugestoes = new HashSet<>(cardapioResponse.getSugestoesDoChef().stream()
             .map(produto->produto.getId())
             .toList());

@@ -21,6 +21,18 @@ public class RecuperarCardapioUC {
 
     public CardapioResponse run(long idCardapio){
         Cardapio cardapio = cardapioService.recuperaCardapio(idCardapio);
+        return montaResponse(cardapio);
+    }
+
+    public CardapioResponse runCorrente(){
+        Cardapio cardapio = cardapioService.recuperaCardapioCorrente();
+        return montaResponse(cardapio);
+    }
+
+    private CardapioResponse montaResponse(Cardapio cardapio){
+        if (cardapio == null) {
+            return null;
+        }
         List<Produto> sugestoes = cardapioService.recuperaSugestoesDoChef();
         return new CardapioResponse(cardapio,sugestoes);
     }

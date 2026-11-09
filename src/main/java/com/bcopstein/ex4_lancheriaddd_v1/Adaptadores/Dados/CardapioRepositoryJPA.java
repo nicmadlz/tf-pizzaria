@@ -36,6 +36,13 @@ public class CardapioRepositoryJPA implements CardapioRepository {
     }
 
     @Override
+    public Cardapio recuperaCardapioCorrente() {
+        return cardapioCorrenteJpaRepository.findById(CardapioCorrenteJpa.ID_UNICO)
+            .map(corrente -> corrente.getCardapio().paraDominio())
+            .orElse(null);
+    }
+
+    @Override
     public List<Produto> indicacoesDoChef() {
         return List.of(produtosRepository.recuperaProdutoPorid(2L));
     }

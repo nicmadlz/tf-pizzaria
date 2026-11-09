@@ -26,6 +26,10 @@ public class CardapioCorrenteJpa {
         this.cardapio = cardapio;
     }
 
+    public CardapioJpa getCardapio() {
+        return cardapio;
+    }
+
     public void setCardapio(CardapioJpa cardapio) {
         this.cardapio = cardapio;
     }
