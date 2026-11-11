@@ -1,0 +1,23 @@
+meta {
+  name: UC4 - Restaurar politica FidelidadePadrao
+  type: http
+  seq: 7
+}
+
+put {
+  url: {{baseUrl}}/desconto/corrente/FidelidadePadrao
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Volta para a politica inicial do data.sql (7% para clientes com mais de 3 pedidos em 20 dias).
+}

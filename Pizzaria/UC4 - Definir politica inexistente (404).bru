@@ -1,0 +1,23 @@
+meta {
+  name: UC4 - Definir politica inexistente (404)
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/desconto/corrente/CodigoInvalido
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 404
+}
+
+docs {
+  Codigo de politica que nao existe: responde 404.
+}

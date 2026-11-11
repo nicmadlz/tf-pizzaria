@@ -1,0 +1,35 @@
+meta {
+  name: UC6 - Submeter pedido negado por falta de estoque
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/pedido
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "cpf": "9001",
+    "enderecoEntrega": "Rua das Flores, 100",
+    "itens": [
+      { "produtoId": 1, "quantidade": 31 }
+    ]
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq NEGADO
+}
+
+docs {
+  O estoque inicial e 30 por ingrediente; 31 pizzas exigem 31 discos. O pedido volta como
+  NEGADO e itensIndisponiveis lista os produtos que nao podem ser atendidos.
+}

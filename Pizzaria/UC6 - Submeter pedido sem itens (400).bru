@@ -1,0 +1,31 @@
+meta {
+  name: UC6 - Submeter pedido sem itens (400)
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/pedido
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "cpf": "9001",
+    "enderecoEntrega": "Rua das Flores, 100",
+    "itens": []
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  Pedido sem itens e rejeitado pela validacao do PedidoService: responde 400.
+}

@@ -1,0 +1,23 @@
+meta {
+  name: UC5 - Carregar cardapio corrente (Cliente)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/cardapio/corrente
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Retorna o cardapio corrente com os itens e a indicacao do chef (campo indicacao = true).
+}

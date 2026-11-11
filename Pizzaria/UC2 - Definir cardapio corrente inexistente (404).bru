@@ -1,0 +1,23 @@
+meta {
+  name: UC2 - Definir cardapio corrente inexistente (404)
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/cardapio/corrente/999
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 404
+}
+
+docs {
+  Cardapio inexistente: o servico lanca IllegalArgumentException e o controller responde 404.
+}

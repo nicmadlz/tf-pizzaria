@@ -1,0 +1,23 @@
+meta {
+  name: UC5 - Carregar cardapio por id (Cliente)
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/cardapio/1
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Retorna o cardapio de id 1 com os itens e a indicacao do chef.
+}

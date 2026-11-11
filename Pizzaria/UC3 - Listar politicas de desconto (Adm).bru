@@ -1,0 +1,24 @@
+meta {
+  name: UC3 - Listar politicas de desconto (Adm)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/desconto/politicas
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Lista as 4 politicas (SemDesconto, FidelidadePadrao, PromocaoVerao, PromocaoDiaDosPais)
+  e indica qual e a corrente.
+}

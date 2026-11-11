@@ -29,6 +29,7 @@ public class DescontoController {
         this.definirPoliticaDescontoCorrenteUC = definirPoliticaDescontoCorrenteUC;
     }
 
+    //UC3 - Mostrar as políticas de concorrente
     @GetMapping("/politicas")
     @CrossOrigin("*")
     public List<PoliticaDescontoPresenter> listarPoliticas() {
@@ -38,6 +39,7 @@ public class DescontoController {
             .toList();
     }
 
+    //UC4 - Definir política de concorrente 
     @PutMapping("/corrente/{codigo}")
     @CrossOrigin("*")
     public PoliticaDescontoPresenter definirPoliticaCorrente(@PathVariable(value = "codigo") String codigo) {

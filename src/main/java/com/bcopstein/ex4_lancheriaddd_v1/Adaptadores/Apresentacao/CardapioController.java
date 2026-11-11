@@ -37,6 +37,7 @@ public class CardapioController {
         this.definirCardapioCorrenteUC = definirCardapioCorrenteUC;
     }
 
+    //UC5 - Recupera Cardápio pelo id
     @GetMapping("/{id}")
     @CrossOrigin("*")
     public CardapioPresenter recuperaCardapio(@PathVariable(value="id")long id){
@@ -47,6 +48,7 @@ public class CardapioController {
         return montaPresenter(cardapioResponse);
     }
 
+    //UC5 - Apresenta os cardápios concorrente
     @GetMapping("/corrente")
     @CrossOrigin("*")
     public CardapioPresenter recuperaCardapioCorrente(){
@@ -69,6 +71,7 @@ public class CardapioController {
         return cardapioPresenter;
     }
 
+    //UC1 - Listar Cardápios
     @GetMapping("/lista")
     @CrossOrigin("*")
     public List<CabecalhoCardapioPresenter> recuperaListaCardapios(){
@@ -79,6 +82,7 @@ public class CardapioController {
          return lstCardapios;
     }
 
+    //UC2 - Definir cardápio concorrente
     @PutMapping("/corrente/{id}")
     @CrossOrigin("*")
     public CabecalhoCardapioPresenter definirCardapioCorrente(@PathVariable(value="id")long id){

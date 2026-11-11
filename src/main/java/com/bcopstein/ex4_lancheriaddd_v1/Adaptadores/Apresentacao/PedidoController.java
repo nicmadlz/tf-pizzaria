@@ -23,6 +23,7 @@ public class PedidoController {
         this.submeterPedidoUC = submeterPedidoUC;
     }
 
+    //UC6 - Submeter pedido 
     @PostMapping
     @CrossOrigin("*")
     public PedidoPresenter submeterPedido(@RequestBody SubmeterPedidoRequest request) {

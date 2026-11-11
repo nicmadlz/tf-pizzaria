@@ -1,0 +1,33 @@
+meta {
+  name: UC6 - Submeter pedido com cliente inexistente (400)
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/pedido
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "cpf": "0000",
+    "enderecoEntrega": "Rua das Flores, 100",
+    "itens": [
+      { "produtoId": 1, "quantidade": 1 }
+    ]
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  CPF que nao existe: responde 400 (Cliente inexistente).
+}

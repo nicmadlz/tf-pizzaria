@@ -1,0 +1,24 @@
+meta {
+  name: UC4 - Definir politica de desconto corrente (Adm)
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/desconto/corrente/PromocaoVerao
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Troca a politica de desconto para PromocaoVerao (10%).
+  Codigos validos: SemDesconto, FidelidadePadrao, PromocaoVerao, PromocaoDiaDosPais.
+}

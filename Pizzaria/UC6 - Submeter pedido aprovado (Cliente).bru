@@ -1,0 +1,36 @@
+meta {
+  name: UC6 - Submeter pedido aprovado (Cliente)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/pedido
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "cpf": "9001",
+    "enderecoEntrega": "Rua das Flores, 100",
+    "itens": [
+      { "produtoId": 1, "quantidade": 2 },
+      { "produtoId": 3, "quantidade": 1 }
+    ]
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq APROVADO
+}
+
+docs {
+  Ha estoque suficiente: o pedido e aprovado, com valor, desconto, impostos e valorCobrado
+  (valores em centavos). O desconto depende da politica corrente (UC4).
+}

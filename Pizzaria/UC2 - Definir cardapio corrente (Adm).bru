@@ -1,0 +1,24 @@
+meta {
+  name: UC2 - Definir cardapio corrente (Adm)
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/cardapio/corrente/2
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Define o cardapio de id 2 como o corrente. Depois confira com UC5.
+  Troque o id na URL para testar outro cardapio.
+}

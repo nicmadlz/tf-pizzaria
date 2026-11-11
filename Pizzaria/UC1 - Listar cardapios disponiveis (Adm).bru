@@ -1,0 +1,23 @@
+meta {
+  name: UC1 - Listar cardapios disponiveis (Adm)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/cardapio/lista
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Retorna id e titulo de todos os cardapios armazenados no banco.
+}
