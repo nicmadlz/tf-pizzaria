@@ -17,9 +17,15 @@ vars:pre-request {
 assert {
   res.status: eq 200
   res.body.status: eq APROVADO
+  res.body.historico: isArray
+  res.body.historico[0].status: eq APROVADO
+  res.body.historico[0].dataHora: isDefined
 }
 
 docs {
-  Retorna o id e o status atual do pedido. Execute antes o UC6 (pedido aprovado) para que o
-  pedido 1 exista; o status esperado e APROVADO.
+  Retorna o id, o status atual do pedido e o historico de mudancas de status em ordem
+  cronologica (lista de {status, dataHora}). Execute antes o UC6 (pedido aprovado) para que o
+  pedido 1 exista; o status esperado e APROVADO e o primeiro registro do historico tambem.
+  Depois do UC9 (pagar), o historico mostra PAGO, AGUARDANDO, PREPARACAO, PRONTO, TRANSPORTE e
+  ENTREGUE, cada um com sua data/hora.
 }

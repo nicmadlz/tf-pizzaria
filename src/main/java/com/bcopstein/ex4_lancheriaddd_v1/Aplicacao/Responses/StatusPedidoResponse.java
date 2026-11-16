@@ -1,7 +1,10 @@
 package com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.Responses;
 
-import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Pedido;
+import java.util.List;
 
-public record StatusPedidoResponse(long id, Pedido.Status status) {
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Pedido;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.RegistroStatus;
+
+public record StatusPedidoResponse(long id, Pedido.Status status, List<RegistroStatus> historico) {
 
 }

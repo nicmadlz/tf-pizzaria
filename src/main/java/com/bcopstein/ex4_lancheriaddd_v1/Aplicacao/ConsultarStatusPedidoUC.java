@@ -20,6 +20,6 @@ public class ConsultarStatusPedidoUC {
         if (pedido == null) {
             return null;
         }
-        return new StatusPedidoResponse(pedido.getId(), pedido.getStatus());
+        return new StatusPedidoResponse(pedido.getId(), pedido.getStatus(), pedido.getHistorico());
     }
 }

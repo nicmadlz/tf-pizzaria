@@ -1,5 +1,7 @@
 package com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao;
 
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -23,6 +25,7 @@ import com.jayway.jsonpath.JsonPath;
  *   CT1: apos submeter um pedido aprovado (UC6), GET /pedido/{id}/status retorna 200
  *        com o mesmo id e status APROVADO
  *   CT2: GET /pedido/{id}/status de um pedido que nao existe retorna 404
+ *   CT3: o pedido recem-aprovado tem historico com um unico registro: APROVADO, com data/hora
  */
 @SpringBootTest(properties = "imposto.lei=LEI-10000")
 @AutoConfigureMockMvc
@@ -50,6 +53,17 @@ class PedidoStatusControllerIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(id))
             .andExpect(jsonPath("$.status").value("APROVADO"));
+    }
+
+    @Test
+    void ct3_historicoTemORegistroDeAprovacao() throws Exception {
+        int id = submeterPedidoAprovado();
+
+        mockMvc.perform(get("/pedido/" + id + "/status"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.historico", hasSize(1)))
+            .andExpect(jsonPath("$.historico[0].status").value("APROVADO"))
+            .andExpect(jsonPath("$.historico[0].dataHora", notNullValue()));
     }
 
     @Test

@@ -57,7 +57,10 @@ public class PedidoController {
         if (response == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido inexistente: " + id);
         }
-        return new StatusPedidoPresenter(response.id(), response.status().name());
+        return new StatusPedidoPresenter(response.id(), response.status().name(),
+            response.historico().stream()
+                .map(r -> new StatusPedidoPresenter.Registro(r.status().name(), r.dataHora()))
+                .toList());
     }
 
 }
