@@ -1,0 +1,25 @@
+meta {
+  name: UC7 - Consultar status do pedido
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/pedido/1/status
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq APROVADO
+}
+
+docs {
+  Retorna o id e o status atual do pedido. Execute antes o UC6 (pedido aprovado) para que o
+  pedido 1 exista; o status esperado e APROVADO.
+}
