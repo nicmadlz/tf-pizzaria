@@ -1,4 +1,7 @@
 spring:
+  autoconfigure:
+    # Desliga o usuario "user" com senha gerada que o Spring Security cria por padrao (usamos JWT)
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   datasource:
     url: jdbc:h2:mem:pizzadb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     driver-class-name: org.h2.Driver
@@ -32,3 +35,10 @@ application:
   name: ex4-lancheriaddd-v1
 server:
   port: 8080
+# Segredo para assinar os tokens JWT (minimo 32 caracteres). Sem ele, uma chave aleatoria e gerada a cada inicio.
+jwt:
+  segredo: ${JWT_SEGREDO:}
+# Administrador criado na inicializacao (UC1 a UC4). Defina as variaveis de ambiente para usar.
+admin:
+  email: ${ADMIN_EMAIL:}
+  senha: ${ADMIN_SENHA:}

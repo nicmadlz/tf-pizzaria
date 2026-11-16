@@ -29,6 +29,14 @@ public class ClienteJpa {
     protected ClienteJpa() {
     }
 
+    public ClienteJpa(Cliente cliente) {
+        this.cpf = cliente.getCpf();
+        this.nome = cliente.getNome();
+        this.celular = cliente.getCelular();
+        this.endereco = cliente.getEndereco();
+        this.email = cliente.getEmail();
+    }
+
     public Cliente paraDominio() {
         return new Cliente(cpf, nome, celular, endereco, email);
     }

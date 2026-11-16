@@ -24,4 +24,10 @@ public class ClientesRepositoryJPA implements ClientesRepository {
         }
         return clienteJpaRepository.findById(cpf).map(ClienteJpa::paraDominio).orElse(null);
     }
+
+    @Override
+    @Transactional
+    public void salva(Cliente cliente) {
+        clienteJpaRepository.save(new ClienteJpa(cliente));
+    }
 }
