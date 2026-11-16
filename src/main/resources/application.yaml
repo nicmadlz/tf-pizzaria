@@ -32,3 +32,11 @@ application:
   name: ex4-lancheriaddd-v1
 server:
   port: 8080
+pizzaria:
+  cozinha:
+    tempo-espera-segundos: 1
+    tempo-preparo-segundos: 5
+  entrega:
+    tempo-atribuicao-segundos: 1
+    tempo-entrega-segundos: 5
+    entregadores: Carlos,Dora
