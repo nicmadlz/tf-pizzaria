@@ -44,6 +44,11 @@ public class PedidosRepositoryJPA implements PedidosRepository {
     }
 
     @Override
+    public Pedido recuperaPedidosPorId(long id) {
+        return pedidoJpaRepository.findById(id).map(PedidoJpa::paraDominio).orElse(null);
+    }
+
+    @Override
     public int contaPedidosDesde(String cpfCliente, LocalDateTime desde) {
         return (int) pedidoJpaRepository.contaPorClienteDesde(cpfCliente, desde);
     }

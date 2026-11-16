@@ -1,11 +1,10 @@
 package com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao;
 
+import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao.Presenters.StatusPedidoPresenter;
+import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.ConsultarStatusPedidoUC;
+import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.Responses.StatusPedidoResponse;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao.Presenters.PedidoPresenter;
@@ -18,9 +17,11 @@ import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Pedido;
 @RequestMapping("/pedido")
 public class PedidoController {
     private SubmeterPedidoUC submeterPedidoUC;
+    private ConsultarStatusPedidoUC consultarStatusPedidoUC;
 
-    public PedidoController(SubmeterPedidoUC submeterPedidoUC) {
+    public PedidoController(SubmeterPedidoUC submeterPedidoUC, ConsultarStatusPedidoUC consultarStatusPedidoUC) {
         this.submeterPedidoUC = submeterPedidoUC;
+        this.consultarStatusPedidoUC = consultarStatusPedidoUC;
     }
 
     //UC6 - Submeter pedido 
@@ -47,4 +48,16 @@ public class PedidoController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         }
     }
+
+    //UC7 - Consultar status do pedido
+    @GetMapping("/{id}/status")
+    @CrossOrigin("*")
+    public StatusPedidoPresenter consultarStatus(@PathVariable(value = "id") long id) {
+        StatusPedidoResponse response = consultarStatusPedidoUC.run(id);
+        if (response == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido inexistente: " + id);
+        }
+        return new StatusPedidoPresenter(response.id(), response.status().name());
+    }
+
 }

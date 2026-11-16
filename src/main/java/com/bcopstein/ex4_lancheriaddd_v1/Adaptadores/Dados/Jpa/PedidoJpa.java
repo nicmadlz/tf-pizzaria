@@ -3,6 +3,7 @@ package com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Dados.Jpa;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ItemPedido;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Pedido;
 
 import jakarta.persistence.CascadeType;
@@ -66,7 +67,11 @@ public class PedidoJpa {
         this.itens = itens;
     }
 
-    public Long getId() {
-        return id;
+    public Long getId() {return id;}
+
+    public Pedido paraDominio() {
+        List<ItemPedido> itensDominio = itens.stream().map(ItemPedidoJpa::paraDominio).toList();
+        return new Pedido(id, cliente.paraDominio(), enderecoEntrega, dataHoraSubmissao,
+                dataHoraPagamento, itensDominio, status, valor, impostos, desconto, valorCobrado);
     }
 }
