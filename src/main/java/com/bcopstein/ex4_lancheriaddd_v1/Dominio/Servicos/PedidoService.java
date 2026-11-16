@@ -77,4 +77,19 @@ public class PedidoService implements IPedidoService {
         }
         return pedidosRepository.atualizaStatus(pedido.getId(), Pedido.Status.CANCELADO, LocalDateTime.now(clock));
     }
+
+    // Regra do UC9: so pode ser pago o pedido aprovado (nem cancelado, nem ja pago).
+    @Override
+    public void validaPagamento(Pedido pedido) {
+        if (pedido.getStatus() != Pedido.Status.APROVADO) {
+            throw new IllegalStateException("Pedido " + pedido.getId() + " nao pode ser pago: status "
+                + pedido.getStatus() + " (somente pedidos APROVADOS podem ser pagos)");
+        }
+    }
+
+    @Override
+    public Pedido registraPagamento(Pedido pedido) {
+        validaPagamento(pedido);
+        return pedidosRepository.registraPagamento(pedido.getId(), LocalDateTime.now(clock));
+    }
 }

@@ -86,6 +86,11 @@ public class PedidoJpa {
         this.historico.add(new RegistroStatusJpa(novoStatus, dataHora));
     }
 
+    public void registraPagamento(LocalDateTime dataHora) {
+        this.dataHoraPagamento = dataHora;
+        registraStatus(Pedido.Status.PAGO, dataHora);
+    }
+
     public Pedido paraDominio() {
         List<ItemPedido> itensDominio = itens.stream().map(ItemPedidoJpa::paraDominio).toList();
         List<RegistroStatus> historicoDominio = historico.stream().map(RegistroStatusJpa::paraDominio).toList();

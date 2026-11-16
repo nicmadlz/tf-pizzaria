@@ -62,6 +62,17 @@ public class PedidosRepositoryJPA implements PedidosRepository {
     }
 
     @Override
+    @Transactional
+    public Pedido registraPagamento(long id, LocalDateTime dataHora) {
+        PedidoJpa pedidoJpa = pedidoJpaRepository.findById(id).orElse(null);
+        if (pedidoJpa == null) {
+            return null;
+        }
+        pedidoJpa.registraPagamento(dataHora);
+        return pedidoJpa.paraDominio();
+    }
+
+    @Override
     public int contaPedidosDesde(String cpfCliente, LocalDateTime desde) {
         return (int) pedidoJpaRepository.contaPorClienteDesde(cpfCliente, desde);
     }
