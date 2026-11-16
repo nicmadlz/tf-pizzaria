@@ -68,7 +68,7 @@ public class PedidoService implements IPedidoService {
         return pedidosRepository.salva(aprovado);
     }
 
-    // Regra do UC8: so pode ser cancelado o pedido aprovado e ainda nao pago.
+
     @Override
     public Pedido cancela(Pedido pedido) {
         if (pedido.getStatus() != Pedido.Status.APROVADO) {
@@ -78,7 +78,7 @@ public class PedidoService implements IPedidoService {
         return pedidosRepository.atualizaStatus(pedido.getId(), Pedido.Status.CANCELADO, LocalDateTime.now(clock));
     }
 
-    // Regra do UC9: so pode ser pago o pedido aprovado (nem cancelado, nem ja pago).
+
     @Override
     public void validaPagamento(Pedido pedido) {
         if (pedido.getStatus() != Pedido.Status.APROVADO) {

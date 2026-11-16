@@ -19,7 +19,7 @@ public class CancelarPedidoUC {
         this.pedidoService = pedidoService;
     }
 
-    // Devolve null se o pedido nao existe; lanca IllegalStateException se o status nao permite cancelar
+
     public CancelarPedidoResponse run(long idPedido) {
         Pedido pedido = pedidosRepository.recuperaPedidosPorId(idPedido);
         if (pedido == null) {
