@@ -25,10 +25,19 @@ public class Pedido {
     private double impostos;
     private double desconto;
     private double valorCobrado;
+    private List<RegistroStatus> historico;
 
     public Pedido(long id, Cliente cliente, String enderecoEntrega, LocalDateTime dataHoraSubmissao,
             LocalDateTime dataHoraPagamento, List<ItemPedido> itens, Pedido.Status status, double valor,
             double impostos, double desconto, double valorCobrado) {
+        this(id, cliente, enderecoEntrega, dataHoraSubmissao, dataHoraPagamento, itens, status, valor,
+            impostos, desconto, valorCobrado, List.of());
+    }
+
+    // Construtor com o historico de mudancas de status (estado + data/hora)
+    public Pedido(long id, Cliente cliente, String enderecoEntrega, LocalDateTime dataHoraSubmissao,
+            LocalDateTime dataHoraPagamento, List<ItemPedido> itens, Pedido.Status status, double valor,
+            double impostos, double desconto, double valorCobrado, List<RegistroStatus> historico) {
         this.id = id;
         this.cliente = cliente;
         this.enderecoEntrega = enderecoEntrega;
@@ -40,6 +49,7 @@ public class Pedido {
         this.impostos = impostos;
         this.desconto = desconto;
         this.valorCobrado = valorCobrado;
+        this.historico = historico;
     }
 
     public long getId() {
@@ -88,5 +98,9 @@ public class Pedido {
 
     public double getValorCobrado() {
         return valorCobrado;
+    }
+
+    public List<RegistroStatus> getHistorico() {
+        return historico;
     }
 }

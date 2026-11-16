@@ -40,12 +40,25 @@ public class PedidosRepositoryJPA implements PedidosRepository {
             new PedidoJpa(clienteJpaRepository.getReferenceById(pedido.getCliente().getCpf()), pedido, itens));
         return new Pedido(salvo.getId(), pedido.getCliente(), pedido.getEnderecoEntrega(),
             pedido.getDataHoraSubmissao(), pedido.getDataHoraPagamento(), pedido.getItens(), pedido.getStatus(),
-            pedido.getValor(), pedido.getImpostos(), pedido.getDesconto(), pedido.getValorCobrado());
+            pedido.getValor(), pedido.getImpostos(), pedido.getDesconto(), pedido.getValorCobrado(),
+            pedido.getHistorico());
     }
 
     @Override
     public Pedido recuperaPedidosPorId(long id) {
         return pedidoJpaRepository.findById(id).map(PedidoJpa::paraDominio).orElse(null);
+    }
+
+    @Override
+    @Transactional
+    public Pedido atualizaStatus(long id, Pedido.Status novoStatus, LocalDateTime dataHora) {
+        PedidoJpa pedidoJpa = pedidoJpaRepository.findById(id).orElse(null);
+        if (pedidoJpa == null) {
+            return null;
+        }
+        // A entidade esta gerenciada: a alteracao e gravada com UPDATE no commit (nenhuma linha nova em pedidos)
+        pedidoJpa.registraStatus(novoStatus, dataHora);
+        return pedidoJpa.paraDominio();
     }
 
     @Override

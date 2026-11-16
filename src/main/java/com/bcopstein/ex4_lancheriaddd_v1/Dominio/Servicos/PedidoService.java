@@ -11,6 +11,7 @@ import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Dados.PedidosRepository;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Cliente;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ItemPedido;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Pedido;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.RegistroStatus;
 
 @Service
 public class PedidoService implements IPedidoService {
@@ -62,7 +63,8 @@ public class PedidoService implements IPedidoService {
         double desconto = descontoService.calcularDesconto(valor, pedidosRecentes);
         double impostos = impostoService.calcularImposto(valor);
         Pedido aprovado = new Pedido(0, novo.getCliente(), novo.getEnderecoEntrega(), novo.getDataHoraSubmissao(),
-            null, novo.getItens(), Pedido.Status.APROVADO, valor, impostos, desconto, valor - desconto + impostos);
+            null, novo.getItens(), Pedido.Status.APROVADO, valor, impostos, desconto, valor - desconto + impostos,
+            List.of(new RegistroStatus(Pedido.Status.APROVADO, LocalDateTime.now(clock))));
         return pedidosRepository.salva(aprovado);
     }
 }

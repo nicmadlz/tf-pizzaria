@@ -8,4 +8,7 @@ public interface PedidosRepository {
     Pedido salva(Pedido pedido);
     int contaPedidosDesde(String cpfCliente, LocalDateTime desde);
     Pedido recuperaPedidosPorId(long id);
+    // Altera o status de um pedido ja gravado e registra a mudanca no historico (nao insere outro pedido).
+    // Devolve o pedido atualizado ou null se o pedido nao existe.
+    Pedido atualizaStatus(long id, Pedido.Status novoStatus, LocalDateTime dataHora);
 }
