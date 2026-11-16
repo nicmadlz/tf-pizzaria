@@ -1,7 +1,10 @@
 package com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao;
 
+import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao.Presenters.PedidoCanceladoPresenter;
 import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao.Presenters.StatusPedidoPresenter;
+import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.CancelarPedidoUC;
 import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.ConsultarStatusPedidoUC;
+import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.Responses.CancelarPedidoResponse;
 import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.Responses.StatusPedidoResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -18,10 +21,13 @@ import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Pedido;
 public class PedidoController {
     private SubmeterPedidoUC submeterPedidoUC;
     private ConsultarStatusPedidoUC consultarStatusPedidoUC;
+    private CancelarPedidoUC cancelarPedidoUC;
 
-    public PedidoController(SubmeterPedidoUC submeterPedidoUC, ConsultarStatusPedidoUC consultarStatusPedidoUC) {
+    public PedidoController(SubmeterPedidoUC submeterPedidoUC, ConsultarStatusPedidoUC consultarStatusPedidoUC,
+                            CancelarPedidoUC cancelarPedidoUC) {
         this.submeterPedidoUC = submeterPedidoUC;
         this.consultarStatusPedidoUC = consultarStatusPedidoUC;
+        this.cancelarPedidoUC = cancelarPedidoUC;
     }
 
     //UC6 - Submeter pedido 
@@ -61,6 +67,22 @@ public class PedidoController {
             response.historico().stream()
                 .map(r -> new StatusPedidoPresenter.Registro(r.status().name(), r.dataHora()))
                 .toList());
+    }
+
+    //UC8 - Cancelar pedido
+    @PostMapping("/{id}/cancelar")
+    @CrossOrigin("*")
+    public PedidoCanceladoPresenter cancelarPedido(@PathVariable(value = "id") long id) {
+        CancelarPedidoResponse response;
+        try {
+            response = cancelarPedidoUC.run(id);
+        } catch (IllegalStateException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
+        }
+        if (response == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido inexistente: " + id);
+        }
+        return new PedidoCanceladoPresenter(response.id(), response.status().name());
     }
 
 }

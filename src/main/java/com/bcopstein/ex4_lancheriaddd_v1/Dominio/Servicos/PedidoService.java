@@ -67,4 +67,14 @@ public class PedidoService implements IPedidoService {
             List.of(new RegistroStatus(Pedido.Status.APROVADO, LocalDateTime.now(clock))));
         return pedidosRepository.salva(aprovado);
     }
+
+    // Regra do UC8: so pode ser cancelado o pedido aprovado e ainda nao pago.
+    @Override
+    public Pedido cancela(Pedido pedido) {
+        if (pedido.getStatus() != Pedido.Status.APROVADO) {
+            throw new IllegalStateException("Pedido " + pedido.getId() + " nao pode ser cancelado: status "
+                + pedido.getStatus() + " (somente pedidos APROVADOS e ainda nao pagos podem ser cancelados)");
+        }
+        return pedidosRepository.atualizaStatus(pedido.getId(), Pedido.Status.CANCELADO, LocalDateTime.now(clock));
+    }
 }
