@@ -69,4 +69,9 @@ public class PedidoJpa {
     public Long getId() {
         return id;
     }
+
+    public Pedido paraDominio() {
+        return new Pedido(id, cliente.paraDominio(), enderecoEntrega, dataHoraSubmissao, dataHoraPagamento,
+            itens.stream().map(ItemPedidoJpa::paraDominio).toList(), status, valor, impostos, desconto, valorCobrado);
+    }
 }

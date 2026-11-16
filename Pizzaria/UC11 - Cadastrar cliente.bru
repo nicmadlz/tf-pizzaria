@@ -1,0 +1,34 @@
+meta {
+  name: UC11 - Cadastrar cliente
+  type: http
+  seq: 0
+}
+
+post {
+  url: {{baseUrl}}/auth/cadastro
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Maria Teste",
+    "cpf": "12345678901",
+    "celular": "51999990000",
+    "endereco": "Rua Teste, 1",
+    "email": "maria@teste.com",
+    "senha": "senhaForte1"
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 201
+}
+
+docs {
+  Cadastro de cliente (dados ficticios). Retorna 409 se o cpf ou o email ja existirem.
+}

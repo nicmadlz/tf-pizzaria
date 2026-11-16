@@ -1,0 +1,36 @@
+meta {
+  name: UC12 - Login administrador
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{process.env.ADMIN_EMAIL}}",
+    "senha": "{{process.env.ADMIN_SENHA}}"
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+script:post-response {
+  bru.setVar("token", res.body.token);
+}
+
+assert {
+  res.status: eq 200
+  res.body.papel: eq ADM
+}
+
+docs {
+  O administrador e criado ao subir o servidor com as variaveis de ambiente ADMIN_EMAIL e ADMIN_SENHA.
+  Defina as mesmas variaveis antes de abrir o Bruno (nenhuma senha fica salva na colecao).
+}
