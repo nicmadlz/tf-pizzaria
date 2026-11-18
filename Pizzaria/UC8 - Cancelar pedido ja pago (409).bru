@@ -1,0 +1,37 @@
+meta {
+  name: UC8 - Cancelar pedido ja pago (409)
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{baseUrl}}/pedido/{{pedidoId}}/cancelar
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+script:pre-request {
+  // Cria um pedido aprovado (UC6) e paga (UC9) antes de tentar cancelar
+  const axios = require("axios");
+  const baseUrl = bru.getEnvVar("baseUrl") || "http://localhost:8080";
+  const pedido = await axios.post(baseUrl + "/pedido", {
+    cpf: "9001",
+    enderecoEntrega: "Rua das Flores, 100",
+    itens: [{ produtoId: 1, quantidade: 1 }]
+  });
+  await axios.post(baseUrl + "/pedido/" + pedido.data.id + "/pagar");
+  bru.setVar("pedidoId", pedido.data.id);
+}
+
+assert {
+  res.status: eq 409
+}
+
+docs {
+  Depois de pago o pedido nao pode mais ser cancelado: responde 409 CONFLICT com uma mensagem
+  dizendo o status atual. O script de pre-request submete (UC6) e paga (UC9) um pedido novo.
+}

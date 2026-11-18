@@ -1,5 +1,6 @@
 package com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Dados.Jpa;
 
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ItemPedido;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -27,5 +28,9 @@ public class ItemPedidoJpa {
     public ItemPedidoJpa(ProdutoJpa produto, int quantidade) {
         this.produto = produto;
         this.quantidade = quantidade;
+    }
+
+    public ItemPedido paraDominio() {
+        return new ItemPedido(produto.paraDominio(), quantidade);
     }
 }
