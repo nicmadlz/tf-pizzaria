@@ -32,11 +32,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  *   CT8: token adulterado retorna 401
  *   CT9: cliente logado em endpoint de administrador (UC3) retorna 403
  *   CT10: administrador logado acessa UC1 e UC3
+ *   CT11: cliente de exemplo do data.sql (9001) faz login com a senha de teste
  */
-@SpringBootTest(properties = {"admin.email=adm@teste.com", "admin.senha=senhaDoAdm123"})
+@SpringBootTest(properties = {"admin.email=adm@teste.com", "admin.senha=senhaDoAdm123",
+                              "clientes.senha-teste=senhaClientes123"})
 @AutoConfigureMockMvc
 @Transactional
-class AuthControllerIntegrationTest {
+class UsuarioControllerIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -44,12 +46,12 @@ class AuthControllerIntegrationTest {
     private ResultActions cadastrar(String cpf, String email, String senha) throws Exception {
         String corpo = "{\"nome\":\"Maria Teste\",\"cpf\":\"" + cpf + "\",\"celular\":\"51999990000\","
             + "\"endereco\":\"Rua Teste, 1\",\"email\":\"" + email + "\",\"senha\":\"" + senha + "\"}";
-        return mockMvc.perform(post("/auth/cadastro").contentType(MediaType.APPLICATION_JSON).content(corpo));
+        return mockMvc.perform(post("/usuario/cadastro").contentType(MediaType.APPLICATION_JSON).content(corpo));
     }
 
     private ResultActions login(String email, String senha) throws Exception {
         String corpo = "{\"email\":\"" + email + "\",\"senha\":\"" + senha + "\"}";
-        return mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content(corpo));
+        return mockMvc.perform(post("/usuario/login").contentType(MediaType.APPLICATION_JSON).content(corpo));
     }
 
     private String token(String email, String senha) throws Exception {
@@ -129,5 +131,12 @@ class AuthControllerIntegrationTest {
             .andExpect(status().isOk());
         mockMvc.perform(get("/desconto/politicas").header("Authorization", "Bearer " + token))
             .andExpect(status().isOk());
+    }
+
+    @Test
+    void ct11_clienteDoDataSqlFazLogin() throws Exception {
+        login("huguinho.pato@email.com", "senhaClientes123")
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.papel").value("CLIENTE"));
     }
 }

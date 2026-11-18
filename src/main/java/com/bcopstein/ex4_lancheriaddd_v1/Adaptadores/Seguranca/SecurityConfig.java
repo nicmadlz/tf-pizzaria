@@ -17,7 +17,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Dados.ClientesRepository;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Dados.UsuariosRepository;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Cliente;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Usuario;
 
 @Configuration
@@ -35,7 +37,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(regras -> regras
                 // Livres: boas-vindas, cadastro (UC11) e login (UC12)
                 .requestMatchers(HttpMethod.GET, "/").permitAll()
-                .requestMatchers(HttpMethod.POST, "/auth/cadastro", "/auth/login").permitAll()
+                .requestMatchers(HttpMethod.POST, "/usuario/cadastro", "/usuario/login").permitAll()
                 .requestMatchers("/error").permitAll()
                 // UC1 a UC4: somente administrador
                 .requestMatchers(HttpMethod.GET, "/cardapio/lista").hasRole("ADM")
@@ -68,6 +70,27 @@ public class SecurityConfig {
             String emailAdm = email.trim().toLowerCase();
             if (usuariosRepository.recuperaPorEmail(emailAdm) == null) {
                 usuariosRepository.salva(new Usuario(emailAdm, passwordEncoder.encode(senha), Usuario.Papel.ADM, null));
+            }
+        };
+    }
+
+    // Da login aos clientes de exemplo do data.sql (9001 e 9002), todos com a senha da
+    // variavel de ambiente CLIENTES_SENHA_TESTE. Sem a variavel, eles continuam sem login.
+    @Bean
+    public CommandLineRunner criaLoginClientesDeTeste(ClientesRepository clientesRepository,
+                                                      UsuariosRepository usuariosRepository,
+                                                      PasswordEncoder passwordEncoder,
+                                                      @Value("${clientes.senha-teste:}") String senha) {
+        return args -> {
+            if (senha.isBlank()) {
+                return;
+            }
+            for (Cliente cliente : clientesRepository.todos()) {
+                String email = cliente.getEmail().trim().toLowerCase();
+                if (usuariosRepository.recuperaPorEmail(email) == null) {
+                    usuariosRepository.salva(new Usuario(email, passwordEncoder.encode(senha),
+                                                         Usuario.Papel.CLIENTE, cliente.getCpf()));
+                }
             }
         };
     }

@@ -44,6 +44,7 @@ import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Usuario;
  *   CT7: UC10 lista so os pedidos ENTREGUES do cliente logado no periodo
  *   CT8: UC10 nao mostra pedidos de outro cliente
  *   CT9: UC10 com data inicial depois da final retorna 400
+ *   CT10: administrador (sem cpf) tentando fazer pedido retorna 403
  */
 @SpringBootTest(properties = "imposto.lei=LEI-10000")
 @AutoConfigureMockMvc
@@ -163,5 +164,14 @@ class PedidoControllerIntegrationTest {
     void ct9_uc10PeriodoInvalidoRetorna400() throws Exception {
         listarEntregues("9001", LocalDate.now(), LocalDate.now().minusDays(1))
             .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void ct10_administradorNaoFazPedido() throws Exception {
+        String token = jwtService.geraToken(new Usuario("adm@teste.com", "x", Usuario.Papel.ADM, null));
+        mockMvc.perform(post("/pedido").header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"enderecoEntrega\":\"Rua X\",\"itens\":[{\"produtoId\":1,\"quantidade\":1}]}"))
+            .andExpect(status().isForbidden());
     }
 }

@@ -1,5 +1,7 @@
 package com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Dados;
 
+import java.util.List;
+
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,5 +31,10 @@ public class ClientesRepositoryJPA implements ClientesRepository {
     @Transactional
     public void salva(Cliente cliente) {
         clienteJpaRepository.save(new ClienteJpa(cliente));
+    }
+
+    @Override
+    public List<Cliente> todos() {
+        return clienteJpaRepository.findAll().stream().map(ClienteJpa::paraDominio).toList();
     }
 }

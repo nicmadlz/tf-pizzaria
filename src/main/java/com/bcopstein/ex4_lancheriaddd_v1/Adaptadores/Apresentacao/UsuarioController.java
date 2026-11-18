@@ -20,13 +20,13 @@ import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Cliente;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Usuario;
 
 @RestController
-@RequestMapping("/auth")
-public class AuthController {
+@RequestMapping("/usuario")
+public class UsuarioController {
     private CadastrarClienteUC cadastrarClienteUC;
     private EntrarSistemaUC entrarSistemaUC;
     private JwtService jwtService;
 
-    public AuthController(CadastrarClienteUC cadastrarClienteUC, EntrarSistemaUC entrarSistemaUC,
+    public UsuarioController(CadastrarClienteUC cadastrarClienteUC, EntrarSistemaUC entrarSistemaUC,
                           JwtService jwtService) {
         this.cadastrarClienteUC = cadastrarClienteUC;
         this.entrarSistemaUC = entrarSistemaUC;

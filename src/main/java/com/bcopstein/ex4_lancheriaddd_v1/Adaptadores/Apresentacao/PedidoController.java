@@ -42,6 +42,10 @@ public class PedidoController {
     @CrossOrigin("*")
     public PedidoPresenter submeterPedido(@AuthenticationPrincipal UsuarioLogado usuario,
                                           @RequestBody SubmeterPedidoRequest request) {
+        if (usuario.cpf() == null) {
+            // O administrador nao e cliente, entao nao pode fazer pedidos
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Somente clientes podem fazer pedidos");
+        }
         try {
             SubmeterPedidoRequest pedidoDoUsuario =
                 new SubmeterPedidoRequest(usuario.cpf(), request.enderecoEntrega(), request.itens());

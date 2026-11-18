@@ -42,3 +42,6 @@ jwt:
 admin:
   email: ${ADMIN_EMAIL:}
   senha: ${ADMIN_SENHA:}
+# Senha de login dos clientes de exemplo do data.sql (so para testes). Sem ela, eles nao tem login.
+clientes:
+  senha-teste: ${CLIENTES_SENHA_TESTE:}
