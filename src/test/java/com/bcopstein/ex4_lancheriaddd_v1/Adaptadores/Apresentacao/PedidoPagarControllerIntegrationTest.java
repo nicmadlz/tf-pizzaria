@@ -15,6 +15,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Seguranca.JwtService;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Usuario;
 import com.jayway.jsonpath.JsonPath;
 
 /*
@@ -42,11 +44,19 @@ class PedidoPagarControllerIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private JwtService jwtService;
+
+    // Token do cliente 9001 (o pedido e feito em nome de quem esta logado)
+    private String token() {
+        return jwtService.geraToken(new Usuario("teste@email.com", "x", Usuario.Papel.CLIENTE, "9001"));
+    }
+
     // Submete um pedido pelo endpoint do UC6 e devolve o id gerado
     private int submeterPedidoAprovado() throws Exception {
         String corpo = "{\"cpf\":\"9001\",\"enderecoEntrega\":\"Rua das Flores, 100\","
             + "\"itens\":[{\"produtoId\":1,\"quantidade\":1}]}";
-        String resposta = mockMvc.perform(post("/pedido").contentType(MediaType.APPLICATION_JSON).content(corpo))
+        String resposta = mockMvc.perform(post("/pedido").header("Authorization", "Bearer " + token()).contentType(MediaType.APPLICATION_JSON).content(corpo))
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
         return JsonPath.read(resposta, "$.id");
@@ -56,7 +66,7 @@ class PedidoPagarControllerIntegrationTest {
     void ct1_pagaPedidoAprovado() throws Exception {
         int id = submeterPedidoAprovado();
 
-        mockMvc.perform(post("/pedido/" + id + "/pagar"))
+        mockMvc.perform(post("/pedido/" + id + "/pagar").header("Authorization", "Bearer " + token()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(id))
             .andExpect(jsonPath("$.status").value("PAGO"))
@@ -67,42 +77,42 @@ class PedidoPagarControllerIntegrationTest {
     @Test
     void ct2_pagarDuasVezesRetorna409() throws Exception {
         int id = submeterPedidoAprovado();
-        mockMvc.perform(post("/pedido/" + id + "/pagar")).andExpect(status().isOk());
+        mockMvc.perform(post("/pedido/" + id + "/pagar").header("Authorization", "Bearer " + token())).andExpect(status().isOk());
 
-        mockMvc.perform(post("/pedido/" + id + "/pagar"))
+        mockMvc.perform(post("/pedido/" + id + "/pagar").header("Authorization", "Bearer " + token()))
             .andExpect(status().isConflict());
     }
 
     @Test
     void ct3_pagarPedidoCanceladoRetorna409() throws Exception {
         int id = submeterPedidoAprovado();
-        mockMvc.perform(post("/pedido/" + id + "/cancelar")).andExpect(status().isOk());
+        mockMvc.perform(post("/pedido/" + id + "/cancelar").header("Authorization", "Bearer " + token())).andExpect(status().isOk());
 
-        mockMvc.perform(post("/pedido/" + id + "/pagar"))
+        mockMvc.perform(post("/pedido/" + id + "/pagar").header("Authorization", "Bearer " + token()))
             .andExpect(status().isConflict());
     }
 
     @Test
     void ct4_pedidoInexistenteRetorna404() throws Exception {
-        mockMvc.perform(post("/pedido/999999/pagar"))
+        mockMvc.perform(post("/pedido/999999/pagar").header("Authorization", "Bearer " + token()))
             .andExpect(status().isNotFound());
     }
 
     @Test
     void ct5_cancelarDepoisDePagoRetorna409() throws Exception {
         int id = submeterPedidoAprovado();
-        mockMvc.perform(post("/pedido/" + id + "/pagar")).andExpect(status().isOk());
+        mockMvc.perform(post("/pedido/" + id + "/pagar").header("Authorization", "Bearer " + token())).andExpect(status().isOk());
 
-        mockMvc.perform(post("/pedido/" + id + "/cancelar"))
+        mockMvc.perform(post("/pedido/" + id + "/cancelar").header("Authorization", "Bearer " + token()))
             .andExpect(status().isConflict());
     }
 
     @Test
     void ct6_historicoRegistraAprovacaoEPagamento() throws Exception {
         int id = submeterPedidoAprovado();
-        mockMvc.perform(post("/pedido/" + id + "/pagar")).andExpect(status().isOk());
+        mockMvc.perform(post("/pedido/" + id + "/pagar").header("Authorization", "Bearer " + token())).andExpect(status().isOk());
 
-        mockMvc.perform(get("/pedido/" + id + "/status"))
+        mockMvc.perform(get("/pedido/" + id + "/status").header("Authorization", "Bearer " + token()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.historico[0].status").value("APROVADO"))
             .andExpect(jsonPath("$.historico[0].dataHora", notNullValue()))

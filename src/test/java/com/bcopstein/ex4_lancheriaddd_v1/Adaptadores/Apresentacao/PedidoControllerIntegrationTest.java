@@ -2,9 +2,14 @@ package com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +19,14 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Seguranca.JwtService;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Dados.ClientesRepository;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Dados.PedidosRepository;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Dados.ProdutosRepository;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ItemPedido;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Pedido;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Usuario;
 
 /*
  * Casos de teste de integracao do caso de uso UC6 (Spring + JPA + H2, lei de imposto LEI-10000,
@@ -28,6 +41,10 @@ import org.springframework.transaction.annotation.Transactional;
  *   CT4: cliente inexistente retorna 400
  *   CT5: produto inexistente retorna 400
  *   CT6: pedido sem itens retorna 400
+ *   CT7: UC10 lista so os pedidos ENTREGUES do cliente logado no periodo
+ *   CT8: UC10 nao mostra pedidos de outro cliente
+ *   CT9: UC10 com data inicial depois da final retorna 400
+ *   CT10: administrador (sem cpf) tentando fazer pedido retorna 403
  */
 @SpringBootTest(properties = "imposto.lei=LEI-10000")
 @AutoConfigureMockMvc
@@ -37,9 +54,40 @@ class PedidoControllerIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private JwtService jwtService;
+
+    @Autowired
+    private PedidosRepository pedidosRepository;
+
+    @Autowired
+    private ClientesRepository clientesRepository;
+
+    @Autowired
+    private ProdutosRepository produtosRepository;
+
+    private String tokenDoCliente(String cpf) {
+        return jwtService.geraToken(new Usuario("teste@email.com", "x", Usuario.Papel.CLIENTE, cpf));
+    }
+
+    // Grava direto no banco um pedido do cliente com o status desejado
+    private void gravaPedido(String cpf, Pedido.Status status) {
+        List<ItemPedido> itens = List.of(new ItemPedido(produtosRepository.recuperaProdutoPorid(1), 1));
+        pedidosRepository.salva(new Pedido(0, clientesRepository.recuperaPorCpf(cpf), "Rua das Flores, 100",
+            LocalDateTime.now(), null, itens, status, 5500, 550, 0, 6050));
+    }
+
+    private ResultActions listarEntregues(String cpf, LocalDate de, LocalDate ate) throws Exception {
+        return mockMvc.perform(get("/pedido/entregues").param("de", de.toString()).param("ate", ate.toString())
+            .header("Authorization", "Bearer " + tokenDoCliente(cpf)));
+    }
+
+    // O cpf do pedido vem do token do cliente logado
     private ResultActions submeter(String cpf, String itensJson) throws Exception {
-        String corpo = "{\"cpf\":\"" + cpf + "\",\"enderecoEntrega\":\"Rua das Flores, 100\",\"itens\":" + itensJson + "}";
-        return mockMvc.perform(post("/pedido").contentType(MediaType.APPLICATION_JSON).content(corpo));
+        String token = tokenDoCliente(cpf);
+        String corpo = "{\"enderecoEntrega\":\"Rua das Flores, 100\",\"itens\":" + itensJson + "}";
+        return mockMvc.perform(post("/pedido").header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON).content(corpo));
     }
 
     @Test
@@ -88,5 +136,42 @@ class PedidoControllerIntegrationTest {
     @Test
     void ct6_pedidoSemItensRetorna400() throws Exception {
         submeter("9001", "[]").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void ct7_uc10ListaSomenteEntreguesNoPeriodo() throws Exception {
+        gravaPedido("9001", Pedido.Status.ENTREGUE);
+        gravaPedido("9001", Pedido.Status.APROVADO);
+        LocalDate hoje = LocalDate.now();
+        listarEntregues("9001", hoje.minusDays(1), hoje)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(1)))
+            .andExpect(jsonPath("$[0].status").value("ENTREGUE"))
+            .andExpect(jsonPath("$[0].cpfCliente").value("9001"));
+        listarEntregues("9001", hoje.minusDays(10), hoje.minusDays(5))
+            .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void ct8_uc10NaoMostraPedidosDeOutroCliente() throws Exception {
+        gravaPedido("9001", Pedido.Status.ENTREGUE);
+        listarEntregues("9002", LocalDate.now(), LocalDate.now())
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void ct9_uc10PeriodoInvalidoRetorna400() throws Exception {
+        listarEntregues("9001", LocalDate.now(), LocalDate.now().minusDays(1))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void ct10_administradorNaoFazPedido() throws Exception {
+        String token = jwtService.geraToken(new Usuario("adm@teste.com", "x", Usuario.Papel.ADM, null));
+        mockMvc.perform(post("/pedido").header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"enderecoEntrega\":\"Rua X\",\"itens\":[{\"produtoId\":1,\"quantidade\":1}]}"))
+            .andExpect(status().isForbidden());
     }
 }

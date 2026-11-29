@@ -97,4 +97,5 @@ public class PedidoJpa {
         return new Pedido(id, cliente.paraDominio(), enderecoEntrega, dataHoraSubmissao,
                 dataHoraPagamento, itensDominio, status, valor, impostos, desconto, valorCobrado, historicoDominio);
     }
+
 }

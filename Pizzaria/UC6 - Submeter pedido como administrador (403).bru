@@ -1,5 +1,5 @@
 meta {
-  name: UC6 - Submeter pedido com cliente inexistente (400)
+  name: UC6 - Submeter pedido como administrador (403)
   type: http
   seq: 13
 }
@@ -7,12 +7,11 @@ meta {
 post {
   url: {{baseUrl}}/pedido
   body: json
-  auth: none
+  auth: inherit
 }
 
 body:json {
   {
-    "cpf": "0000",
     "enderecoEntrega": "Rua das Flores, 100",
     "itens": [
       { "produtoId": 1, "quantidade": 1 }
@@ -25,9 +24,9 @@ vars:pre-request {
 }
 
 assert {
-  res.status: eq 400
+  res.status: eq 403
 }
 
 docs {
-  CPF que nao existe: responde 400 (Cliente inexistente).
+  Rode antes "UC12 - Login administrador". O administrador nao e cliente (nao tem cpf), entao nao pode fazer pedidos: responde 403.
 }

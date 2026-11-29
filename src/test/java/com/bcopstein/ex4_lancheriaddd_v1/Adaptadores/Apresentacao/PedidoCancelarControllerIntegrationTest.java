@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Dados.PedidosRepository;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Pedido;
+import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Seguranca.JwtService;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Usuario;
 import com.jayway.jsonpath.JsonPath;
 
 /*
@@ -40,13 +42,21 @@ class PedidoCancelarControllerIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired
+    private JwtService jwtService;
+
+    // Token do cliente 9001 (o pedido e feito em nome de quem esta logado)
+    private String token() {
+        return jwtService.geraToken(new Usuario("teste@email.com", "x", Usuario.Papel.CLIENTE, "9001"));
+    }
+
+    @Autowired
     private PedidosRepository pedidosRepository;
 
     // Submete um pedido pelo endpoint do UC6 e devolve o id gerado
     private int submeterPedidoAprovado() throws Exception {
         String corpo = "{\"cpf\":\"9001\",\"enderecoEntrega\":\"Rua das Flores, 100\","
             + "\"itens\":[{\"produtoId\":1,\"quantidade\":1}]}";
-        String resposta = mockMvc.perform(post("/pedido").contentType(MediaType.APPLICATION_JSON).content(corpo))
+        String resposta = mockMvc.perform(post("/pedido").header("Authorization", "Bearer " + token()).contentType(MediaType.APPLICATION_JSON).content(corpo))
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
         return JsonPath.read(resposta, "$.id");
@@ -56,12 +66,12 @@ class PedidoCancelarControllerIntegrationTest {
     void ct1_cancelaPedidoAprovado() throws Exception {
         int id = submeterPedidoAprovado();
 
-        mockMvc.perform(post("/pedido/" + id + "/cancelar"))
+        mockMvc.perform(post("/pedido/" + id + "/cancelar").header("Authorization", "Bearer " + token()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(id))
             .andExpect(jsonPath("$.status").value("CANCELADO"));
 
-        mockMvc.perform(get("/pedido/" + id + "/status"))
+        mockMvc.perform(get("/pedido/" + id + "/status").header("Authorization", "Bearer " + token()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("CANCELADO"))
             .andExpect(jsonPath("$.historico", hasSize(2)))
@@ -72,9 +82,9 @@ class PedidoCancelarControllerIntegrationTest {
     @Test
     void ct2_cancelarDuasVezesRetorna409() throws Exception {
         int id = submeterPedidoAprovado();
-        mockMvc.perform(post("/pedido/" + id + "/cancelar")).andExpect(status().isOk());
+        mockMvc.perform(post("/pedido/" + id + "/cancelar").header("Authorization", "Bearer " + token())).andExpect(status().isOk());
 
-        mockMvc.perform(post("/pedido/" + id + "/cancelar"))
+        mockMvc.perform(post("/pedido/" + id + "/cancelar").header("Authorization", "Bearer " + token()))
             .andExpect(status().isConflict());
     }
 
@@ -84,15 +94,15 @@ class PedidoCancelarControllerIntegrationTest {
         // Coloca o pedido em PAGO direto pelo repositorio (o pagamento pelo endpoint e testado no UC9)
         pedidosRepository.atualizaStatus(id, Pedido.Status.PAGO, LocalDateTime.now());
 
-        mockMvc.perform(post("/pedido/" + id + "/cancelar"))
+        mockMvc.perform(post("/pedido/" + id + "/cancelar").header("Authorization", "Bearer " + token()))
             .andExpect(status().isConflict());
-        mockMvc.perform(get("/pedido/" + id + "/status"))
+        mockMvc.perform(get("/pedido/" + id + "/status").header("Authorization", "Bearer " + token()))
             .andExpect(jsonPath("$.status").value("PAGO"));
     }
 
     @Test
     void ct4_pedidoInexistenteRetorna404() throws Exception {
-        mockMvc.perform(post("/pedido/999999/cancelar"))
+        mockMvc.perform(post("/pedido/999999/cancelar").header("Authorization", "Bearer " + token()))
             .andExpect(status().isNotFound());
     }
 }

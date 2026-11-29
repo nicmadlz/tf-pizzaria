@@ -76,4 +76,10 @@ public class PedidosRepositoryJPA implements PedidosRepository {
     public int contaPedidosDesde(String cpfCliente, LocalDateTime desde) {
         return (int) pedidoJpaRepository.contaPorClienteDesde(cpfCliente, desde);
     }
+
+    @Override
+    public List<Pedido> listaEntregues(String cpfCliente, LocalDateTime de, LocalDateTime ate) {
+        return pedidoJpaRepository.buscaPorClienteStatusEPeriodo(cpfCliente, Pedido.Status.ENTREGUE, de, ate)
+            .stream().map(PedidoJpa::paraDominio).toList();
+    }
 }

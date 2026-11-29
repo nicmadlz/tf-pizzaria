@@ -7,12 +7,11 @@ meta {
 post {
   url: {{baseUrl}}/pedido
   body: json
-  auth: none
+  auth: inherit
 }
 
 body:json {
   {
-    "cpf": "9001",
     "enderecoEntrega": "Rua das Flores, 100",
     "itens": [
       { "produtoId": 1, "quantidade": 31 }
