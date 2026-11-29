@@ -11,6 +11,7 @@ import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Dados.PedidosRepository;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Cliente;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ItemPedido;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Pedido;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.RegistroStatus;
 
 @Service
 public class PedidoService implements IPedidoService {
@@ -62,7 +63,33 @@ public class PedidoService implements IPedidoService {
         double desconto = descontoService.calcularDesconto(valor, pedidosRecentes);
         double impostos = impostoService.calcularImposto(valor);
         Pedido aprovado = new Pedido(0, novo.getCliente(), novo.getEnderecoEntrega(), novo.getDataHoraSubmissao(),
-            null, novo.getItens(), Pedido.Status.APROVADO, valor, impostos, desconto, valor - desconto + impostos);
+            null, novo.getItens(), Pedido.Status.APROVADO, valor, impostos, desconto, valor - desconto + impostos,
+            List.of(new RegistroStatus(Pedido.Status.APROVADO, LocalDateTime.now(clock))));
         return pedidosRepository.salva(aprovado);
+    }
+
+
+    @Override
+    public Pedido cancela(Pedido pedido) {
+        if (pedido.getStatus() != Pedido.Status.APROVADO) {
+            throw new IllegalStateException("Pedido " + pedido.getId() + " nao pode ser cancelado: status "
+                + pedido.getStatus() + " (somente pedidos APROVADOS e ainda nao pagos podem ser cancelados)");
+        }
+        return pedidosRepository.atualizaStatus(pedido.getId(), Pedido.Status.CANCELADO, LocalDateTime.now(clock));
+    }
+
+
+    @Override
+    public void validaPagamento(Pedido pedido) {
+        if (pedido.getStatus() != Pedido.Status.APROVADO) {
+            throw new IllegalStateException("Pedido " + pedido.getId() + " nao pode ser pago: status "
+                + pedido.getStatus() + " (somente pedidos APROVADOS podem ser pagos)");
+        }
+    }
+
+    @Override
+    public Pedido registraPagamento(Pedido pedido) {
+        validaPagamento(pedido);
+        return pedidosRepository.registraPagamento(pedido.getId(), LocalDateTime.now(clock));
     }
 }

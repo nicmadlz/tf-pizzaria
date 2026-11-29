@@ -45,3 +45,11 @@ admin:
 # Senha de login dos clientes de exemplo do data.sql (so para testes). Sem ela, eles nao tem login.
 clientes:
   senha-teste: ${CLIENTES_SENHA_TESTE:}
+pizzaria:
+  cozinha:
+    tempo-espera-segundos: 1
+    tempo-preparo-segundos: 5
+  entrega:
+    tempo-atribuicao-segundos: 1
+    tempo-entrega-segundos: 5
+    entregadores: Carlos,Dora

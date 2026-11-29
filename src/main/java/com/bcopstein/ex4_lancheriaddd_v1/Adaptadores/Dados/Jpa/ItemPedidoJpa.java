@@ -1,7 +1,6 @@
 package com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Dados.Jpa;
 
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ItemPedido;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
