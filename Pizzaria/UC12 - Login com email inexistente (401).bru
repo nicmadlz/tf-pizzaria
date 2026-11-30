@@ -1,0 +1,30 @@
+meta {
+  name: UC12 - Login com email inexistente (401)
+  type: http
+  seq: 38
+}
+
+post {
+  url: {{baseUrl}}/usuario/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "ninguem@teste.com",
+    "senha": "senhaForte1"
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 401
+}
+
+docs {
+  Email nao cadastrado: 401 com a mesma mensagem da senha errada, para nao revelar qual dos dois falhou.
+}

@@ -1,0 +1,34 @@
+meta {
+  name: UC11 - Cadastrar cliente com CPF invalido (400)
+  type: http
+  seq: 31
+}
+
+post {
+  url: {{baseUrl}}/usuario/cadastro
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Joao Teste",
+    "cpf": "123",
+    "celular": "51999990002",
+    "endereco": "Rua Teste, 3",
+    "email": "joao@teste.com",
+    "senha": "senhaForte1"
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  O cpf deve ter 11 digitos (somente numeros).
+}

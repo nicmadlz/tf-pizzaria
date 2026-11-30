@@ -38,13 +38,14 @@ server:
 # Segredo para assinar os tokens JWT (minimo 32 caracteres). Sem ele, uma chave aleatoria e gerada a cada inicio.
 jwt:
   segredo: ${JWT_SEGREDO:}
-# Administrador criado na inicializacao (UC1 a UC4). Defina as variaveis de ambiente para usar.
+# Administrador criado na inicializacao (UC1 a UC4). Valores de desenvolvimento (seed):
+# as variaveis de ambiente ADMIN_EMAIL e ADMIN_SENHA, se definidas, substituem estes padroes.
 admin:
-  email: ${ADMIN_EMAIL:}
-  senha: ${ADMIN_SENHA:}
-# Senha de login dos clientes de exemplo do data.sql (so para testes). Sem ela, eles nao tem login.
+  email: ${ADMIN_EMAIL:admin@pizzaria.com}
+  senha: ${ADMIN_SENHA:admin12345}
+# Senha de login dos clientes de exemplo do data.sql (so para testes). Valor padrao de desenvolvimento (seed); as variavel de ambiente substitui.
 clientes:
-  senha-teste: ${CLIENTES_SENHA_TESTE:}
+  senha-teste: ${CLIENTES_SENHA_TESTE:cliente12345}
 pizzaria:
   cozinha:
     tempo-espera-segundos: 1
