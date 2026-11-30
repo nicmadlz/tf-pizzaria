@@ -20,9 +20,10 @@ public class CancelarPedidoUC {
     }
 
 
-    public CancelarPedidoResponse run(long idPedido) {
+    public CancelarPedidoResponse run(long idPedido, String cpfCliente) {
         Pedido pedido = pedidosRepository.recuperaPedidosPorId(idPedido);
-        if (pedido == null) {
+        // Pedido de outro cliente e tratado como inexistente (404): um cliente so enxerga os proprios pedidos
+        if (pedido == null || !pedido.getCliente().getCpf().equals(cpfCliente)) {
             return null;
         }
         Pedido cancelado = pedidoService.cancela(pedido);

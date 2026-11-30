@@ -28,6 +28,7 @@ import com.jayway.jsonpath.JsonPath;
  *        com o mesmo id e status APROVADO
  *   CT2: GET /pedido/{id}/status de um pedido que nao existe retorna 404
  *   CT3: o pedido recem-aprovado tem historico com um unico registro: APROVADO, com data/hora
+ *   CT4: outro cliente (9002) recebe 404 ao consultar, cancelar ou pagar o pedido do 9001 (UC7, UC8, UC9)
  */
 @SpringBootTest(properties = "imposto.lei=LEI-10000")
 @AutoConfigureMockMvc
@@ -80,5 +81,23 @@ class PedidoStatusControllerIntegrationTest {
     void ct2_pedidoInexistenteRetorna404() throws Exception {
         mockMvc.perform(get("/pedido/999999/status").header("Authorization", "Bearer " + token()))
             .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void ct4_outroClienteNaoConsultaCancelaNemPagaOPedido() throws Exception {
+        int id = submeterPedidoAprovado();
+        String tokenOutroCliente = jwtService.geraToken(
+            new Usuario("outro@email.com", "x", Usuario.Papel.CLIENTE, "9002"));
+
+        mockMvc.perform(get("/pedido/" + id + "/status").header("Authorization", "Bearer " + tokenOutroCliente))
+            .andExpect(status().isNotFound());
+        mockMvc.perform(post("/pedido/" + id + "/cancelar").header("Authorization", "Bearer " + tokenOutroCliente))
+            .andExpect(status().isNotFound());
+        mockMvc.perform(post("/pedido/" + id + "/pagar").header("Authorization", "Bearer " + tokenOutroCliente))
+            .andExpect(status().isNotFound());
+
+        // O pedido continua intacto para o dono
+        mockMvc.perform(get("/pedido/" + id + "/status").header("Authorization", "Bearer " + token()))
+            .andExpect(jsonPath("$.status").value("APROVADO"));
     }
 }

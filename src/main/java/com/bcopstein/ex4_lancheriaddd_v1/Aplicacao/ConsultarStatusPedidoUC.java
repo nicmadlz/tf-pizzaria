@@ -15,9 +15,10 @@ public class ConsultarStatusPedidoUC {
         this.pedidosRepository = pedidosRepository;
     }
 
-    public StatusPedidoResponse run(long idPedido) {
+    public StatusPedidoResponse run(long idPedido, String cpfCliente) {
         Pedido pedido = pedidosRepository.recuperaPedidosPorId(idPedido);
-        if (pedido == null) {
+        // Pedido de outro cliente e tratado como inexistente (404): um cliente so enxerga os proprios pedidos
+        if (pedido == null || !pedido.getCliente().getCpf().equals(cpfCliente)) {
             return null;
         }
         return new StatusPedidoResponse(pedido.getId(), pedido.getStatus(), pedido.getHistorico());

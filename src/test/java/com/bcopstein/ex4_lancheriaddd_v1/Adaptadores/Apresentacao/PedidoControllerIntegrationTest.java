@@ -26,6 +26,7 @@ import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Dados.PedidosRepository;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Dados.ProdutosRepository;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ItemPedido;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Pedido;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.RegistroStatus;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Usuario;
 
 /*
@@ -45,6 +46,7 @@ import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Usuario;
  *   CT8: UC10 nao mostra pedidos de outro cliente
  *   CT9: UC10 com data inicial depois da final retorna 400
  *   CT10: administrador (sem cpf) tentando fazer pedido retorna 403
+ *   CT11: UC10 usa a data de entrega: pedido enviado ha 10 dias e entregue hoje aparece no periodo de hoje
  */
 @SpringBootTest(properties = "imposto.lei=LEI-10000")
 @AutoConfigureMockMvc
@@ -71,10 +73,17 @@ class PedidoControllerIntegrationTest {
     }
 
     // Grava direto no banco um pedido do cliente com o status desejado
+    // Grava direto no banco um pedido do cliente que chegou ao status desejado agora,
+    // com o registro correspondente no historico (como fazem a cozinha e a entrega do UC9)
     private void gravaPedido(String cpf, Pedido.Status status) {
+        gravaPedido(cpf, status, LocalDateTime.now());
+    }
+
+    private void gravaPedido(String cpf, Pedido.Status status, LocalDateTime submetidoEm) {
         List<ItemPedido> itens = List.of(new ItemPedido(produtosRepository.recuperaProdutoPorid(1), 1));
         pedidosRepository.salva(new Pedido(0, clientesRepository.recuperaPorCpf(cpf), "Rua das Flores, 100",
-            LocalDateTime.now(), null, itens, status, 5500, 550, 0, 6050));
+            submetidoEm, null, itens, status, 5500, 550, 0, 6050,
+            List.of(new RegistroStatus(status, LocalDateTime.now()))));
     }
 
     private ResultActions listarEntregues(String cpf, LocalDate de, LocalDate ate) throws Exception {
@@ -173,5 +182,14 @@ class PedidoControllerIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"enderecoEntrega\":\"Rua X\",\"itens\":[{\"produtoId\":1,\"quantidade\":1}]}"))
             .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void ct11_uc10UsaADataDeEntrega() throws Exception {
+        gravaPedido("9001", Pedido.Status.ENTREGUE, LocalDateTime.now().minusDays(10));
+        LocalDate hoje = LocalDate.now();
+        listarEntregues("9001", hoje, hoje)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(1)));
     }
 }

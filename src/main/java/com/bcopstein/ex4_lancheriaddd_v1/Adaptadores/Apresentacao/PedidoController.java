@@ -109,8 +109,9 @@ public class PedidoController {
     //UC7 - Consultar status do pedido
     @GetMapping("/{id}/status")
     @CrossOrigin("*")
-    public StatusPedidoPresenter consultarStatus(@PathVariable(value = "id") long id) {
-        StatusPedidoResponse response = consultarStatusPedidoUC.run(id);
+    public StatusPedidoPresenter consultarStatus(@AuthenticationPrincipal UsuarioLogado usuario,
+            @PathVariable(value = "id") long id) {
+        StatusPedidoResponse response = consultarStatusPedidoUC.run(id, usuario.cpf());
         if (response == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido inexistente: " + id);
         }
@@ -123,10 +124,11 @@ public class PedidoController {
     //UC8 - Cancelar pedido
     @PostMapping("/{id}/cancelar")
     @CrossOrigin("*")
-    public PedidoCanceladoPresenter cancelarPedido(@PathVariable(value = "id") long id) {
+    public PedidoCanceladoPresenter cancelarPedido(@AuthenticationPrincipal UsuarioLogado usuario,
+            @PathVariable(value = "id") long id) {
         CancelarPedidoResponse response;
         try {
-            response = cancelarPedidoUC.run(id);
+            response = cancelarPedidoUC.run(id, usuario.cpf());
         } catch (IllegalStateException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
         }
@@ -139,10 +141,11 @@ public class PedidoController {
     //UC9 - Pagar pedido
     @PostMapping("/{id}/pagar")
     @CrossOrigin("*")
-    public PagamentoPedidoPresenter pagarPedido(@PathVariable(value = "id") long id) {
+    public PagamentoPedidoPresenter pagarPedido(@AuthenticationPrincipal UsuarioLogado usuario,
+            @PathVariable(value = "id") long id) {
         PagarPedidoResponse response;
         try {
-            response = pagarPedidoUC.run(id);
+            response = pagarPedidoUC.run(id, usuario.cpf());
         } catch (IllegalStateException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
         }
