@@ -1,0 +1,23 @@
+meta {
+  name: UC10 - Listar pedidos entregues (sem datas, 400)
+  type: http
+  seq: 25
+}
+
+get {
+  url: {{baseUrl}}/pedido/entregues
+  body: none
+  auth: inherit
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  Os parametros de e ate sao obrigatorios. Requer login (UC12 - Login cliente).
+}

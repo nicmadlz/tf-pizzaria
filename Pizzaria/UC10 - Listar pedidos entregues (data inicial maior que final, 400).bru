@@ -1,0 +1,28 @@
+meta {
+  name: UC10 - Listar pedidos entregues (data inicial maior que final, 400)
+  type: http
+  seq: 24
+}
+
+get {
+  url: {{baseUrl}}/pedido/entregues?de=2026-12-31&ate=2026-01-01
+  body: none
+  auth: inherit
+}
+
+params:query {
+  de: 2026-12-31
+  ate: 2026-01-01
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  A data inicial nao pode ser depois da final. Requer login (UC12 - Login cliente).
+}

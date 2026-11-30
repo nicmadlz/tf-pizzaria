@@ -1,0 +1,28 @@
+meta {
+  name: UC10 - Listar pedidos entregues (data invalida, 400)
+  type: http
+  seq: 26
+}
+
+get {
+  url: {{baseUrl}}/pedido/entregues?de=01/01/2026&ate=31/12/2026
+  body: none
+  auth: inherit
+}
+
+params:query {
+  de: 01/01/2026
+  ate: 31/12/2026
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  As datas devem estar no formato ISO (AAAA-MM-DD). Requer login (UC12 - Login cliente).
+}

@@ -1,0 +1,33 @@
+meta {
+  name: UC11 - Cadastrar cliente sem campo obrigatorio (400)
+  type: http
+  seq: 34
+}
+
+post {
+  url: {{baseUrl}}/usuario/cadastro
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "cpf": "11122233344",
+    "celular": "51999990002",
+    "endereco": "Rua Teste, 3",
+    "email": "joao@teste.com",
+    "senha": "senhaForte1"
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  Falta o campo nome. Todos os campos sao obrigatorios.
+}

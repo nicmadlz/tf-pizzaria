@@ -1,7 +1,7 @@
 meta {
   name: UC12 - Login administrador
   type: http
-  seq: 2
+  seq: 35
 }
 
 post {
@@ -12,8 +12,8 @@ post {
 
 body:json {
   {
-    "email": "{{process.env.ADMIN_EMAIL}}",
-    "senha": "{{process.env.ADMIN_SENHA}}"
+    "email": "admin@pizzaria.com",
+    "senha": "admin12345"
   }
 }
 
@@ -31,6 +31,7 @@ assert {
 }
 
 docs {
-  O administrador e criado ao subir o servidor com as variaveis de ambiente ADMIN_EMAIL e ADMIN_SENHA.
-  Defina as mesmas variaveis antes de abrir o Bruno (nenhuma senha fica salva na colecao).
+  O administrador e criado automaticamente ao subir o servidor (seed em application.yaml):
+  email admin@pizzaria.com, senha admin12345. Se ADMIN_EMAIL/ADMIN_SENHA estiverem definidas
+  no ambiente, elas substituem estes valores e este request precisa ser ajustado.
 }

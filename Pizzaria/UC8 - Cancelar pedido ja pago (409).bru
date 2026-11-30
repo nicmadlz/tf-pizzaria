@@ -7,7 +7,7 @@ meta {
 post {
   url: {{baseUrl}}/pedido/{{pedidoId}}/cancelar
   body: none
-  auth: none
+  auth: inherit
 }
 
 vars:pre-request {
@@ -18,12 +18,18 @@ script:pre-request {
   // Cria um pedido aprovado (UC6) e paga (UC9) antes de tentar cancelar
   const axios = require("axios");
   const baseUrl = bru.getEnvVar("baseUrl") || "http://localhost:8080";
+  // Entra como o cliente de exemplo do data.sql (seed em application.yaml) e usa o token dele
+  const login = await axios.post(baseUrl + "/usuario/login", {
+    email: "huguinho.pato@email.com",
+    senha: "cliente12345"
+  });
+  bru.setVar("token", login.data.token);
+  const auth = { headers: { Authorization: "Bearer " + login.data.token } };
   const pedido = await axios.post(baseUrl + "/pedido", {
-    cpf: "9001",
     enderecoEntrega: "Rua das Flores, 100",
     itens: [{ produtoId: 1, quantidade: 1 }]
-  });
-  await axios.post(baseUrl + "/pedido/" + pedido.data.id + "/pagar");
+  }, auth);
+  await axios.post(baseUrl + "/pedido/" + pedido.data.id + "/pagar", {}, auth);
   bru.setVar("pedidoId", pedido.data.id);
 }
 

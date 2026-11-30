@@ -1,0 +1,28 @@
+meta {
+  name: UC10 - Listar pedidos entregues (sem login, 401)
+  type: http
+  seq: 27
+}
+
+get {
+  url: {{baseUrl}}/pedido/entregues?de=2026-01-01&ate=2026-12-31
+  body: none
+  auth: none
+}
+
+params:query {
+  de: 2026-01-01
+  ate: 2026-12-31
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8080
+}
+
+assert {
+  res.status: eq 401
+}
+
+docs {
+  Sem o token no cabecalho Authorization a API responde 401.
+}
