@@ -67,7 +67,7 @@ class PagarPedidoUCTest {
 
     @Test
     void ct1_pagaEEntregaACozinha() {
-        PagarPedidoResponse response = uc.run(5);
+        PagarPedidoResponse response = uc.run(5, "9001");
 
         assertThat(response).isEqualTo(new PagarPedidoResponse(5, Pedido.Status.PAGO, AGORA));
         InOrder ordem = inOrder(pedidoService, pagamentoService, cozinhaService);
@@ -79,7 +79,7 @@ class PagarPedidoUCTest {
 
     @Test
     void ct2_pedidoInexistenteDevolveNull() {
-        assertThat(uc.run(99)).isNull();
+        assertThat(uc.run(99, "9001")).isNull();
         verifyNoInteractions(pedidoService, pagamentoService, cozinhaService);
     }
 
@@ -87,7 +87,7 @@ class PagarPedidoUCTest {
     void ct3_pedidoQueNaoPodeSerPagoNaoECobrado() {
         doThrow(new IllegalStateException("status PAGO")).when(pedidoService).validaPagamento(aprovado);
 
-        assertThatThrownBy(() -> uc.run(5)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> uc.run(5, "9001")).isInstanceOf(IllegalStateException.class);
         verifyNoInteractions(pagamentoService, cozinhaService);
         verify(pedidoService, never()).registraPagamento(any());
     }
@@ -96,7 +96,7 @@ class PagarPedidoUCTest {
     void ct4_pagamentoRecusadoNaoRegistraNemVaiParaACozinha() {
         when(pagamentoService.efetuaPagamento(aprovado)).thenReturn(false);
 
-        assertThatThrownBy(() -> uc.run(5)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> uc.run(5, "9001")).isInstanceOf(IllegalStateException.class);
         verify(pedidoService, never()).registraPagamento(any());
         verifyNoInteractions(cozinhaService);
     }

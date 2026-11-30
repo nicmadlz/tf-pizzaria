@@ -27,8 +27,7 @@ public class ListarPedidosEntreguesUC {
         if (de.isAfter(ate)) {
             throw new IllegalArgumentException("A data inicial deve ser anterior ou igual a final");
         }
-        // TODO: hoje filtra pela data de submissao do pedido. Quando o historico de status
-        // do UC9 (pessoa 3) estiver pronto, trocar pela data em que o pedido ficou ENTREGUE.
+        // Filtra pela data em que o pedido ficou ENTREGUE (registrada no historico de status do UC9)
         return pedidosRepository.listaEntregues(cpfCliente, de.atStartOfDay(), ate.atTime(LocalTime.MAX));
     }
 }

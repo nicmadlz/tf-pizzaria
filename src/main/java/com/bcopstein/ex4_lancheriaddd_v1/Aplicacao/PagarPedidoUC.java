@@ -27,9 +27,10 @@ public class PagarPedidoUC {
     }
 
     // Devolve null se o pedido nao existe; lanca IllegalStateException se o pedido nao pode ser pago
-    public PagarPedidoResponse run(long idPedido) {
+    public PagarPedidoResponse run(long idPedido, String cpfCliente) {
         Pedido pedido = pedidosRepository.recuperaPedidosPorId(idPedido);
-        if (pedido == null) {
+        // Pedido de outro cliente e tratado como inexistente (404): um cliente so enxerga os proprios pedidos
+        if (pedido == null || !pedido.getCliente().getCpf().equals(cpfCliente)) {
             return null;
         }
         pedidoService.validaPagamento(pedido);  // antes de cobrar: so APROVADO
